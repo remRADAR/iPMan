@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     "iPMAN brings live television, sports, news, documentaries and global broadcasts together in one streamlined streaming experience.",
   manifest: "/manifest.json",
   icons: {
-    icon: [{ url: "/branding/ipman-logo.png", type: "image/png" }],
+    icon: [{ url: "/branding/ipman-app-icon.svg", type: "image/svg+xml" }, { url: "/branding/ipman-logo.png", type: "image/png" }],
     apple: [{ url: "/branding/ipman-logo.png", type: "image/png" }],
-    shortcut: ["/branding/ipman-logo.png"],
+    shortcut: ["/branding/ipman-app-icon.svg"],
   },
   keywords: [
     "IPTV",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "iPMAN — Live TV & Streaming",
     description:
-      "Stream live IPTV channels, movies, sports, documentaries, and international broadcasts with a sleek modern player.",
+      "Explore live television, sports, news, documentaries and global broadcasts with iPMAN.",
     ...(SITE_URL ? { url: SITE_URL } : {}),
     siteName: "iPMAN",
     images: [
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IPTV - Live TV & Streaming",
+    title: "iPMAN — Live TV & Streaming",
     description:
       "Stream live IPTV channels, movies, sports, documentaries, and international broadcasts with a sleek modern player.",
     images: [SITE_URL ? `${SITE_URL}/branding/ipman-logo.png` : "/branding/ipman-logo.png"],
@@ -101,7 +101,7 @@ export default function RootLayout({
     <html lang="en" className={`dark ${orbitron.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/branding/ipman-logo.png" type="image/png" />
+        <link rel="icon" href="/branding/ipman-app-icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/branding/ipman-logo.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
