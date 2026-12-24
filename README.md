@@ -132,7 +132,7 @@ This project is open-source and licensed under the [MIT License](LICENSE).
 
 ## Upstream Attribution
 
-This repository retains upstream MIT-licensed contributions originally published by Usama Sarwar. The original copyright and permission notice remain in [LICENSE](LICENSE); this project does not claim authorship of those upstream contributions.
+This repository retains upstream MIT-licensed contributions originally published by [Usama Sarwar](https://github.com/UsamaSarwar/iptv). The original copyright and permission notice remain in [LICENSE](LICENSE); this project does not claim authorship of those upstream contributions.
 
 ---
 
