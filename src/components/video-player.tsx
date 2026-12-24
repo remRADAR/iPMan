@@ -358,20 +358,17 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
     setDetectedResolution(null);
 
     let isStreamResolved = false;
+    let recoveryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // Safety watchdog: Allow reasonable buffering time before classifying stream as offline
+    // Weak networks can take longer to deliver the first segment. This watchdog reports
+    // slow startup but never destroys the player or marks a channel offline by itself.
     const watchdogTimeout = setTimeout(() => {
       if (!isStreamResolved) {
         setIsLoading(false);
         setHasFetchedFrame(false);
-        setErrorMessage("Stream is offline or broadcast has no active data.");
-        markChannelOffline(activeChannel.id);
-        if (hlsRef.current) {
-          hlsRef.current.destroy();
-          hlsRef.current = null;
-        }
+        setErrorMessage("Connection is slow. iPMAN is still trying to start this stream.");
       }
-    }, 12000);
+    }, 45000);
 
     const updateDimensions = () => {
       if (video.videoWidth && video.videoHeight) {
@@ -406,33 +403,77 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
 
     if (Hls.isSupported()) {
       const isSmooth = bufferMode === "smooth";
+      const networkInfo = (navigator as Navigator & {
+        connection?: { effectiveType?: string; saveData?: boolean };
+      }).connection;
+      const constrainedNetwork = Boolean(
+        networkInfo?.saveData ||
+        networkInfo?.effectiveType === "slow-2g" ||
+        networkInfo?.effectiveType === "2g",
+      );
+      const retryPolicy = {
+        timeoutRetry: {
+          maxNumRetry: 4,
+          retryDelayMs: 1000,
+          maxRetryDelayMs: 10000,
+          backoff: "exponential" as const,
+        },
+        errorRetry: {
+          maxNumRetry: 6,
+          retryDelayMs: 1000,
+          maxRetryDelayMs: 15000,
+          backoff: "exponential" as const,
+        },
+      };
+      const playlistPolicy = {
+        default: {
+          maxTimeToFirstByteMs: 15000,
+          maxLoadTimeMs: 45000,
+          timeoutRetry: { ...retryPolicy.timeoutRetry, maxNumRetry: 3 },
+          errorRetry: { ...retryPolicy.errorRetry, maxNumRetry: 5 },
+        },
+      };
       const hls = new Hls({
         enableWorker: true,
         progressive: true,
         startFragPrefetch: true,
         capLevelToPlayerSize: true,
-        backBufferLength: isSmooth ? 60 : 20,
-        maxBufferLength: isSmooth ? 60 : 30,
-        maxMaxBufferLength: isSmooth ? 120 : 60,
-        maxBufferSize: isSmooth ? 80 * 1000 * 1000 : 40 * 1000 * 1000,
+        startLevel: -1,
+        minAutoBitrate: 160000,
+        backBufferLength: 30,
+        maxBufferLength: isSmooth ? (constrainedNetwork ? 45 : 30) : 15,
+        maxMaxBufferLength: isSmooth ? (constrainedNetwork ? 90 : 60) : 30,
+        maxBufferSize: isSmooth ? 48 * 1000 * 1000 : 24 * 1000 * 1000,
         maxBufferHole: 0.5,
         highBufferWatchdogPeriod: 2,
         nudgeOffset: 0.1,
         nudgeMaxRetry: 5,
-        liveSyncDurationCount: isSmooth ? 4 : 3,
-        liveMaxLatencyDurationCount: isSmooth ? 10 : 6,
+        liveSyncMode: "buffered",
+        liveSyncDurationCount: isSmooth ? 5 : 3,
+        liveMaxLatencyDurationCount: isSmooth ? 15 : 8,
+        maxLiveSyncPlaybackRate: 1.05,
         liveDurationInfinity: true,
         enableSoftwareAES: true,
         lowLatencyMode: !isSmooth,
-        abrEwmaFastLive: 1.5,
-        abrEwmaSlowLive: 6.0,
-        abrBandWidthFactor: 0.9,
-        abrBandWidthUpFactor: 0.7,
-        fragLoadingTimeOut: 8000,
-        manifestLoadingTimeOut: 8000,
-        fragLoadingMaxRetry: 2,
-        manifestLoadingMaxRetry: 2,
-        fragLoadingRetryDelay: 500,
+        abrEwmaFastLive: 3,
+        abrEwmaSlowLive: 9,
+        abrEwmaDefaultEstimate: constrainedNetwork ? 350000 : 600000,
+        abrBandWidthFactor: 0.8,
+        abrBandWidthUpFactor: 0.65,
+        maxStarvationDelay: 8,
+        maxLoadingDelay: 8,
+        manifestLoadPolicy: { default: {
+          maxTimeToFirstByteMs: 15000,
+          maxLoadTimeMs: 45000,
+          timeoutRetry: { ...retryPolicy.timeoutRetry, maxNumRetry: 3 },
+          errorRetry: { ...retryPolicy.errorRetry, maxNumRetry: 5 },
+        } },
+        playlistLoadPolicy: playlistPolicy,
+        fragLoadPolicy: { default: {
+          maxTimeToFirstByteMs: 15000,
+          maxLoadTimeMs: 90000,
+          ...retryPolicy,
+        } },
       });
 
       hlsRef.current = hls;
@@ -497,12 +538,15 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
       });
 
       hls.on(Hls.Events.FRAG_BUFFERED, () => {
-        isStreamResolved = true;
-        clearTimeout(watchdogTimeout);
-        setHasFetchedFrame(true);
-        setIsLoading(false);
+        // A fragment being appended is not proof that the decoder has rendered a frame.
+        // Reset transport retries here; the first decoded frame owns the LIVE transition.
+        networkRecoveryAttempt = 0;
+        mediaRecoveryAttempt = 0;
+        if (recoveryTimer) {
+          clearTimeout(recoveryTimer);
+          recoveryTimer = null;
+        }
         setErrorMessage(null);
-        markChannelVerifiedLive(activeChannel.id);
       });
 
       hls.on(Hls.Events.LEVEL_SWITCHED, (event, data) => {
@@ -521,39 +565,86 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
 
       hls.on(Hls.Events.BUFFER_APPENDED, updateBufferMetrics);
 
-      let consecutiveErrors = 0;
+      let networkRecoveryAttempt = 0;
+      let mediaRecoveryAttempt = 0;
+
+      const scheduleNetworkRecovery = () => {
+        if (isEffectCleanedUp) return;
+        networkRecoveryAttempt += 1;
+        const delayMs = Math.min(1000 * 2 ** Math.min(networkRecoveryAttempt - 1, 5), 30000);
+        setIsLoading(true);
+        setErrorMessage(
+          networkRecoveryAttempt >= 3
+            ? "Network is unstable. Reconnecting automatically…"
+            : null,
+        );
+        if (recoveryTimer) clearTimeout(recoveryTimer);
+        recoveryTimer = setTimeout(() => {
+          recoveryTimer = null;
+          if (!isEffectCleanedUp) hls.startLoad(-1);
+        }, delayMs);
+      };
+
+      hls.on(Hls.Events.FRAG_LOADED, () => {
+        networkRecoveryAttempt = 0;
+        if (recoveryTimer) {
+          clearTimeout(recoveryTimer);
+          recoveryTimer = null;
+        }
+      });
+
+      const handleNetworkOnline = () => {
+        if (recoveryTimer) {
+          clearTimeout(recoveryTimer);
+          recoveryTimer = null;
+        }
+        networkRecoveryAttempt = 0;
+        setErrorMessage(null);
+        setIsLoading(true);
+        hls.startLoad(-1);
+      };
+      window.addEventListener("online", handleNetworkOnline);
 
       hls.on(Hls.Events.ERROR, (event, data) => {
-        consecutiveErrors += 1;
+        // HLS.js already retries non-fatal request errors according to the load policies.
+        // Never count ordinary warnings as consecutive failures.
+        if (!data.fatal) return;
+
         const code = data.response?.code;
-        if (code === 403 || code === 404 || code === 500 || code === 502 || code === 503 || consecutiveErrors >= 2) {
-          isStreamResolved = true;
-          clearTimeout(watchdogTimeout);
+        const isMissingManifest =
+          (code === 404 || code === 410) &&
+          String(data.details).toUpperCase().includes("MANIFEST");
+
+        if (isMissingManifest) {
           setHasFetchedFrame(false);
           setIsLoading(false);
-          setErrorMessage(code ? `Stream error (HTTP ${code}).` : "Stream is offline or unavailable.");
+          setErrorMessage(`This stream source returned HTTP ${code}.`);
           markChannelOffline(activeChannel.id);
-          hls.destroy();
+          hls.stopLoad();
           return;
         }
-        if (data.fatal) {
-          switch (data.type) {
-            case Hls.ErrorTypes.NETWORK_ERROR:
-              hls.startLoad();
-              break;
-            case Hls.ErrorTypes.MEDIA_ERROR:
+
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            scheduleNetworkRecovery();
+            break;
+          case Hls.ErrorTypes.MEDIA_ERROR:
+            mediaRecoveryAttempt += 1;
+            if (mediaRecoveryAttempt <= 3) {
               hls.recoverMediaError();
-              break;
-            default:
-              isStreamResolved = true;
-              clearTimeout(watchdogTimeout);
-              setHasFetchedFrame(false);
+            } else {
               setIsLoading(false);
-              setErrorMessage("Stream unreachable.");
-              markChannelOffline(activeChannel.id);
-              hls.destroy();
-              break;
-          }
+              setErrorMessage("The stream decoder needs a restart. Try another source or retry playback.");
+            }
+            break;
+          default:
+            setHasFetchedFrame(false);
+            setIsLoading(false);
+            setErrorMessage(
+              code ? `Stream request failed (HTTP ${code}).` : "The stream could not be decoded.",
+            );
+            hls.stopLoad();
+            break;
         }
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -602,6 +693,11 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
     return () => {
       isEffectCleanedUp = true;
       clearTimeout(watchdogTimeout);
+      if (recoveryTimer) {
+        clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
+      window.removeEventListener("online", handleNetworkOnline);
       video.removeEventListener("loadedmetadata", updateDimensions);
       video.removeEventListener("loadeddata", handleFirstFrame);
       video.removeEventListener("canplay", handleFirstFrame);
