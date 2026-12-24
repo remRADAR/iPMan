@@ -123,7 +123,7 @@ export function PlaylistModal() {
               <ListPlus className="w-5 h-5 text-purple-400" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Manage IPTV Playlists</h3>
+              <h3 className="text-lg font-bold text-white">Manage Live TV Playlists</h3>
               <p className="text-xs text-zinc-400">
                 Import custom M3U/M3U8 playlists or select popular open sources
               </p>
