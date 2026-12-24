@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { DEFAULT_CHANNELS } from "@/data/default-channels";
 import { IPTVChannel } from "@/types/iptv";
 
-const BASE_URL = "https://iptv.usama.dev";
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ?? "";
 
 export function slugify(text: string): string {
   return text
@@ -79,29 +79,28 @@ function buildChannelDescription(channel: IPTVChannel): string {
   const language = channel.language ? ` (${channel.language})` : "";
   const base =
     custom ||
-    `Watch ${channel.name} live${quality} on IPTV.usama.dev. Stream free ${group} television online${country}${language}.`;
+    `Watch ${channel.name} live${quality} on iPMAN. Stream free ${group} television online${country}${language}.`;
   if (base.length >= 120) return base.slice(0, 159);
   const pad = ` Available 24/7 on any device with no signup required.`;
   return (base + pad).slice(0, 159);
 }
 
 export function generateChannelMetadata(channel: IPTVChannel): Metadata {
-  const title = `Watch ${channel.name} Live Online - IPTV`;
+  const title = `Watch ${channel.name} Live Online | iPMAN`;
   const description = buildChannelDescription(channel);
-  const channelUrl = `${BASE_URL}/watch/${getChannelSlug(channel)}/`;
-  const ogImage = channel.backdrop || `${BASE_URL}/og-image.png`;
+  const channelPath = `/watch/${getChannelSlug(channel)}/`;
+  const channelUrl = BASE_URL ? `${BASE_URL}${channelPath}` : channelPath;
+  const ogImage = channel.backdrop || (BASE_URL ? `${BASE_URL}/branding/ipman-logo.png` : "/branding/ipman-logo.png");
 
   return {
     title,
     description,
-    alternates: {
-      canonical: channelUrl,
-    },
+    ...(BASE_URL ? { alternates: { canonical: channelUrl } } : {}),
     openGraph: {
       title,
       description,
-      url: channelUrl,
-      siteName: "IPTV",
+      ...(BASE_URL ? { url: channelUrl } : {}),
+      siteName: "iPMAN",
       images: [
         {
           url: ogImage,
@@ -131,7 +130,7 @@ export function generateChannelJsonLd(channel: IPTVChannel) {
     description: buildChannelDescription(channel),
     isLiveBroadcast: true,
     startDate: new Date().toISOString(),
-    url: channelUrl,
+    ...(BASE_URL ? { url: channelUrl } : {}),
     video: {
       "@type": "VideoObject",
       name: channel.name,
@@ -143,7 +142,7 @@ export function generateChannelJsonLd(channel: IPTVChannel) {
       ],
       uploadDate: "2024-01-01T00:00:00Z",
       contentUrl: channel.url,
-      embedUrl: channelUrl,
+      ...(BASE_URL ? { embedUrl: channelUrl } : {}),
       inLanguage: channel.language || "English",
       genre: channel.group,
     },
@@ -162,15 +161,13 @@ export function generateWebsiteJsonLd() {
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": `${BASE_URL}/#website`,
-        url: BASE_URL,
-        name: "IPTV",
+        ...(BASE_URL ? { "@id": `${BASE_URL}/#website`, url: BASE_URL } : {}),
+        name: "iPMAN",
         description:
-          "Modern IPTV Progressive Web App for live television, sports, news, and cinema streaming.",
+          "iPMAN brings live television, sports, news, documentaries and global broadcasts together in one streaming experience.",
         publisher: {
           "@type": "Organization",
-          name: "Usama Sarwar",
-          url: "https://usama.dev",
+          name: "iPMAN Project",
         },
         potentialAction: [
           {
@@ -185,10 +182,8 @@ export function generateWebsiteJsonLd() {
       },
       {
         "@type": "Organization",
-        "@id": `${BASE_URL}/#organization`,
-        name: "IPTV",
-        url: BASE_URL,
-        logo: `${BASE_URL}/icon-512.png`,
+        ...(BASE_URL ? { "@id": `${BASE_URL}/#organization`, url: BASE_URL, logo: `${BASE_URL}/branding/ipman-logo.png` } : {}),
+        name: "iPMAN",
       },
     ],
   };
