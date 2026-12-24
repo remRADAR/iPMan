@@ -9,9 +9,7 @@ export const metadata: Metadata = {
   title: "Terms of Use & Legal Disclaimer | iPMAN",
   description:
     "Review our Terms of Use, open-source IPTV provider disclosures, stream indexing policy, and copyright compliance guidelines.",
-  alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "")}/terms`,
-  },
+  alternates: SITE_URL ? { canonical: `${SITE_URL}/terms` } : undefined,
 };
 
 export default function TermsPage() {
