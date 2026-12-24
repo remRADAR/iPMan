@@ -184,7 +184,7 @@ export function HeroBillboard({ channel, channels }: HeroBillboardProps) {
           {/* Description */}
           <p className="text-xs sm:text-base text-zinc-300 line-clamp-2 sm:line-clamp-3 leading-relaxed drop-shadow">
             {currentChannel.description ||
-              `Watch ${displayName} live broadcast in HD quality on IPTV.`}
+              `Watch ${displayName} live broadcast in HD quality on iPMAN.`}
           </p>
 
           {/* Action Buttons */}
@@ -347,7 +347,7 @@ export function HeroBillboard({ channel, channels }: HeroBillboardProps) {
 
             {/* Description */}
             <p className="text-xs text-zinc-300 leading-relaxed bg-zinc-900/40 p-3 rounded-xl border border-zinc-800/60">
-              {currentChannel.description || `Stream ${displayName} live online in HD quality on IPTV.`}
+              {currentChannel.description || `Stream ${displayName} live online in HD quality on iPMAN.`}
             </p>
 
             {/* Metadata Badges Grid */}
