@@ -1,16 +1,18 @@
+import { MetadataRoute } from "next";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+
 export const dynamic = "force-static";
 
-export default function robots(): {
-  rules: { userAgent: string; allow: string; disallow?: string[] };
-  sitemap: string;
-  host: string;
-} {
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://iptv.usama.dev/sitemap.xml",
-    host: "https://iptv.usama.dev",
+    ...(SITE_URL ? {
+      sitemap: `${SITE_URL}/sitemap.xml`,
+      host: SITE_URL,
+    } : {}),
   };
 }
