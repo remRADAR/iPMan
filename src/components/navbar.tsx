@@ -738,9 +738,11 @@ export function Navbar() {
             {/* Mobile Hamburger / Filter Toggle */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="ipman-mobile-filter-drawer"
               className={`w-9 h-9 flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                 isMobileMenuOpen
-                  ? "bg-purple-600 text-white border-purple-500"
+                  ? "bg-white text-zinc-950 border-white"
                   : "bg-zinc-900 text-zinc-300 border-zinc-800"
               }`}
               title="Toggle Filters Menu"
@@ -753,8 +755,9 @@ export function Navbar() {
         {/* Mobile Dropdown Drawer / Filters Bar */}
         {isMobileMenuOpen && (
           <div
+            id="ipman-mobile-filter-drawer"
             ref={mobileMenuRef}
-            className="sm:hidden w-full px-4 pt-3 pb-4 mt-2 bg-zinc-950/95 border-b border-zinc-800/80 backdrop-blur-xl shadow-2xl animate-in slide-in-from-top-2 duration-200"
+            className="sm:hidden absolute top-full left-0 right-0 z-[60] w-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain px-4 pt-3 pb-4 mt-0 bg-[#09090b]/[0.98] border-b border-zinc-800/80 backdrop-blur-2xl shadow-2xl animate-in slide-in-from-top-2 duration-200"
           >
             <div className="space-y-3">
               {/* Category selector row */}
