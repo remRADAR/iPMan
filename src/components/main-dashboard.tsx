@@ -7,6 +7,7 @@ import { CountryPromptModal } from "@/components/country-prompt-modal";
 import { HeroBillboard } from "@/components/hero-billboard";
 import { GithubIcon } from "@/components/icons";
 import { Navbar } from "@/components/navbar";
+import { CinemaSignalMark } from "@/components/cinema-signal";
 import { PlaylistModal } from "@/components/playlist-modal";
 import { SearchModal } from "@/components/search-modal";
 import { VideoPlayer } from "@/components/video-player";
@@ -212,11 +213,9 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
               <VideoPlayer key={activeChannel.id} channel={activeChannel} />
             ) : (
               <div className="w-full max-w-[1920px] mx-auto px-2 sm:px-4 lg:px-6 pt-16 sm:pt-20">
-                <div className="aspect-video w-full rounded-2xl bg-zinc-900/80 border border-zinc-800 animate-pulse flex flex-col items-center justify-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-                    <span className="w-5 h-5 rounded-full bg-purple-500/40 animate-ping" />
-                  </div>
-                  <p className="text-xs text-zinc-400 font-medium">Loading channel stream...</p>
+                <div className="aspect-video w-full rounded-2xl bg-zinc-950/90 border border-zinc-800/80 flex flex-col items-center justify-center gap-4">
+                  <CinemaSignalMark className="w-44 sm:w-56 aspect-[2.933/1]" />
+                  <p className="text-[10px] tracking-[.28em] text-zinc-500 font-medium">TUNING THE SIGNAL</p>
                 </div>
               </div>
             )}
