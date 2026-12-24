@@ -2,6 +2,18 @@
 
 @theme {
   --font-orbitron: var(--font-orbitron), sans-serif;
+  /* CinemaOS default accent: white, not the inherited violet Live TV palette. */
+  --color-purple-50: #fafafa;
+  --color-purple-100: #f4f4f5;
+  --color-purple-200: #e4e4e7;
+  --color-purple-300: #d4d4d8;
+  --color-purple-400: #a1a1aa;
+  --color-purple-500: #71717a;
+  --color-purple-600: #52525b;
+  --color-purple-700: #3f3f46;
+  --color-purple-800: #27272a;
+  --color-purple-900: #18181b;
+  --color-purple-950: #09090b;
 }
 
 .font-orbitron {
@@ -15,20 +27,20 @@
   --card-foreground: #fafafa;
   --popover: #18181b;
   --popover-foreground: #f4f4f5;
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
-  --primary-glow: #a855f7;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --primary-glow: #e4e4e7;
   --secondary: #18181b;
   --secondary-foreground: #e4e4e7;
   --muted: #1e1e24;
   --muted-foreground: #a1a1aa;
-  --accent: #8b5cf6;
-  --accent-foreground: #ffffff;
+  --accent: #fafafa;
+  --accent-foreground: #09090b;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --border: #27272a;
   --input: #27272a;
-  --ring: #8b5cf6;
+  --ring: #fafafa;
   --radius: 0.75rem;
 }
 
