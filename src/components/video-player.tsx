@@ -650,6 +650,17 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = streamUrl;
+      handleNetworkOnline = () => {
+        setErrorMessage(null);
+        setIsLoading(true);
+        video.load();
+        video.play().then(() => {
+          if (!isEffectCleanedUp) setIsPlaying(true);
+        }).catch(() => {
+          if (!isEffectCleanedUp) setIsPlaying(false);
+        });
+      };
+      window.addEventListener("online", handleNetworkOnline);
       const attemptNativePlay = () => {
         if (isEffectCleanedUp) return;
         const playPromise = video.play();
@@ -681,12 +692,9 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
       };
       video.addEventListener("loadedmetadata", attemptNativePlay);
       const handleNativeError = () => {
-        isStreamResolved = true;
-        clearTimeout(watchdogTimeout);
         setIsLoading(false);
         setHasFetchedFrame(false);
-        setErrorMessage("Native stream playback failed.");
-        markChannelOffline(activeChannel.id);
+        setErrorMessage("Native stream playback was interrupted. iPMAN will retry when the connection returns.");
       };
       video.addEventListener("error", handleNativeError);
     }
