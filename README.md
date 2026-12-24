@@ -1,16 +1,14 @@
-# 📺 IPTV — Live Global Television & Streaming Platform
+# iPMAN — Live TV & Streaming
 
-[![Channel & Stream Status Sync](https://github.com/UsamaSarwar/iptv/actions/workflows/sync-channels.yml/badge.svg)](https://github.com/UsamaSarwar/iptv/actions/workflows/sync-channels.yml)
-[![Deploy to GitHub Pages](https://github.com/UsamaSarwar/iptv/actions/workflows/deploy.yml/badge.svg)](https://github.com/UsamaSarwar/iptv/actions/workflows/deploy.yml)
+[![Channel & Stream Status Sync](https://github.com/remRADAR/iPMan/actions/workflows/sync-channels.yml/badge.svg)](https://github.com/remRADAR/iPMan/actions/workflows/sync-channels.yml)
+[![Deploy to GitHub Pages](https://github.com/remRADAR/iPMan/actions/workflows/deploy.yml/badge.svg)](https://github.com/remRADAR/iPMan/actions/workflows/deploy.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178c6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Static_Hosting-181717?style=flat&logo=github)](https://pages.github.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
 
-A state-of-the-art, high-performance web IPTV streaming application featuring **11,000+ live television channels** from across the globe, real-time stream health monitoring, and a premium cinema user interface.
-
-🌐 **Live Website:** [https://iptv.usama.dev](https://iptv.usama.dev)
+iPMAN is a live television and streaming application with a global channel catalogue, stream-health monitoring, playlist support, and a cinema-inspired viewing interface.
 
 ---
 
@@ -57,7 +55,7 @@ A state-of-the-art, high-performance web IPTV streaming application featuring **
                 │
                 ▼
 ┌────────────────────────────────┐
-│  Next.js App / IPTVContext     │
+│  Next.js App / Live TV Context│
 │  Hydrates with verified        │
 │  LIVE & OFFLINE statuses       │
 └────────────────────────────────┘
@@ -81,8 +79,8 @@ A state-of-the-art, high-performance web IPTV streaming application featuring **
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/UsamaSarwar/iptv.git
-cd iptv
+git clone https://github.com/remRADAR/iPMan.git
+cd iPMan
 npm install
 ```
 
@@ -114,7 +112,7 @@ npm run build
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/UsamaSarwar/iptv/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/remRADAR/iPMan/issues).
 
 Please read our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting pull requests.
 
@@ -132,6 +130,12 @@ This project is open-source and licensed under the [MIT License](LICENSE).
 
 ---
 
+## Upstream Attribution
+
+This repository retains upstream MIT-licensed contributions originally published by Usama Sarwar. The original copyright and permission notice remain in [LICENSE](LICENSE); this project does not claim authorship of those upstream contributions.
+
+---
+
 ## ⚖️ Legal Disclaimer
 
-This application is an open-source video stream player. It does not host, broadcast, or store any proprietary media streams. All channels and playlists are public feeds provided by the global open-source community ([IPTV-org](https://github.com/iptv-org/iptv)). All trademarks and content belong to their respective owners.
+iPMAN is an open-source video stream player. It does not host, broadcast, or store any proprietary media streams. All channels and playlists are public feeds provided by the global open-source community ([IPTV-org](https://github.com/iptv-org/iptv)). All trademarks and content belong to their respective owners.
