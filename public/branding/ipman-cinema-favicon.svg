@@ -8,8 +8,8 @@
   </defs>
   <rect width="96" height="96" rx="19" fill="#09090b"/>
   <g clip-path="url(#frame)">
-    <image href="/branding/iPMAN%20cinema%20logo%20%E2%80%93%2024%20Dec%202026%2C%207.44%20pm.png" x="-18" y="22" width="132" height="45" preserveAspectRatio="xMidYMid meet" filter="url(#glow)"/>
-    <image href="/branding/iPMAN%20cinema%20logo%20%E2%80%93%2024%20Dec%202026%2C%207.44%20pm.png" x="-18" y="22" width="132" height="45" preserveAspectRatio="xMidYMid meet" opacity=".25">
+    <image href="/branding/iPMAN%20cinema%20logo%20%E2%80%93%2024%20Dec%202026%2C%207.44%20pm.png" x="0" y="31.5" width="96" height="33" preserveAspectRatio="xMidYMid meet" filter="url(#glow)"/>
+    <image href="/branding/iPMAN%20cinema%20logo%20%E2%80%93%2024%20Dec%202026%2C%207.44%20pm.png" x="0" y="31.5" width="96" height="33" preserveAspectRatio="xMidYMid meet" opacity=".25">
       <animate attributeName="opacity" values=".25;.8;.34;1;.25" dur="2.7s" repeatCount="indefinite"/>
     </image>
   </g>
