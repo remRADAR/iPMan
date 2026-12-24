@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       .join(" ");
 
     return {
-      title: `Watch ${formattedTitle} Live Online - IPTV`,
-      description: `Stream ${formattedTitle} live online in HD quality on IPTV.`,
+      title: `Watch ${formattedTitle} Live Online | iPMAN`,
+      description: `Stream ${formattedTitle} live online in HD quality on iPMAN.`,
     };
   }
 
