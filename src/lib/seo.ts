@@ -90,7 +90,7 @@ export function generateChannelMetadata(channel: IPTVChannel): Metadata {
   const description = buildChannelDescription(channel);
   const channelPath = `/watch/${getChannelSlug(channel)}/`;
   const channelUrl = BASE_URL ? `${BASE_URL}${channelPath}` : channelPath;
-  const ogImage = channel.backdrop || (BASE_URL ? `${BASE_URL}/branding/ipman-logo.png` : "/branding/ipman-logo.png");
+  const ogImage = channel.backdrop || (BASE_URL ? `${BASE_URL}/branding/ipman-logo.png` : undefined);
 
   return {
     title,
@@ -101,21 +101,14 @@ export function generateChannelMetadata(channel: IPTVChannel): Metadata {
       description,
       ...(BASE_URL ? { url: channelUrl } : {}),
       siteName: "iPMAN",
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: `${channel.name} Live Broadcast`,
-        },
-      ],
+      images: ogImage ? [{ url: ogImage, alt: `${channel.name} Live Broadcast` }] : [],
       type: "video.other",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImage],
+      images: ogImage ? [ogImage] : undefined,
     },
   };
 }
@@ -138,7 +131,7 @@ export function generateChannelJsonLd(channel: IPTVChannel) {
       thumbnailUrl: [
         ...(channel.backdrop ? [channel.backdrop] : []),
         ...(channel.logo ? [channel.logo] : []),
-        `${BASE_URL}/og-image.png`,
+        ...(BASE_URL ? [`${BASE_URL}/branding/ipman-logo.png`] : []),
       ],
       uploadDate: "2024-01-01T00:00:00Z",
       contentUrl: channel.url,
@@ -169,16 +162,7 @@ export function generateWebsiteJsonLd() {
           "@type": "Organization",
           name: "iPMAN Project",
         },
-        potentialAction: [
-          {
-            "@type": "SearchAction",
-            target: {
-              "@type": "EntryPoint",
-              urlTemplate: `${BASE_URL}/?search={search_term_string}`,
-            },
-            "query-input": "required name=search_term_string",
-          },
-        ],
+        ...(BASE_URL ? { potentialAction: [{ "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${BASE_URL}/?search={search_term_string}` }, "query-input": "required name=search_term_string" }] } : {}),
       },
       {
         "@type": "Organization",
