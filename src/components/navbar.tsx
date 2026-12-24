@@ -1,6 +1,7 @@
 "use client";
 
 import { getCountryFlagEmoji, useIPTV } from "@/context/iptv-context";
+import { CinemaSignalMark } from "@/components/cinema-signal";
 import {
   Check,
   ChevronDown,
@@ -17,7 +18,6 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -222,13 +222,9 @@ export function Navbar() {
               }}
               className="flex items-center space-x-2 cursor-pointer group shrink-0 select-none"
             >
-              <Image
-                src="/branding/ipman-logo.png"
-                alt="iPMAN"
-                width={2816}
-                height={960}
+              <CinemaSignalMark
+                className="h-8 sm:h-9 w-[132px] sm:w-[148px]"
                 priority
-                className="h-8 sm:h-9 w-[132px] sm:w-[148px] object-contain object-left"
               />
             </Link>
 
