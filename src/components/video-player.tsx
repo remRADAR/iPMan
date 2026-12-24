@@ -360,6 +360,8 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
     let isStreamResolved = false;
     let recoveryTimer: ReturnType<typeof setTimeout> | null = null;
     let handleNetworkOnline: (() => void) | null = null;
+    let handleNativeError: (() => void) | null = null;
+    let handleNativeMetadata: (() => void) | null = null;
 
     // Weak networks can take longer to deliver the first segment. This watchdog reports
     // slow startup but never destroys the player or marks a channel offline by itself.
@@ -661,7 +663,7 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
         });
       };
       window.addEventListener("online", handleNetworkOnline);
-      const attemptNativePlay = () => {
+      handleNativeMetadata = () => {
         if (isEffectCleanedUp) return;
         const playPromise = video.play();
         if (playPromise !== undefined) {
@@ -690,8 +692,8 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
             });
         }
       };
-      video.addEventListener("loadedmetadata", attemptNativePlay);
-      const handleNativeError = () => {
+      video.addEventListener("loadedmetadata", handleNativeMetadata);
+      handleNativeError = () => {
         setIsLoading(false);
         setHasFetchedFrame(false);
         setErrorMessage("Native stream playback was interrupted. iPMAN will retry when the connection returns.");
@@ -707,6 +709,8 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
         recoveryTimer = null;
       }
       if (handleNetworkOnline) window.removeEventListener("online", handleNetworkOnline);
+      if (handleNativeError) video.removeEventListener("error", handleNativeError);
+      if (handleNativeMetadata) video.removeEventListener("loadedmetadata", handleNativeMetadata);
       video.removeEventListener("loadedmetadata", updateDimensions);
       video.removeEventListener("loadeddata", handleFirstFrame);
       video.removeEventListener("canplay", handleFirstFrame);
