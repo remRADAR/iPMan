@@ -1,21 +1,18 @@
 {
-  "app_name": "IPTV",
-  "url": "https://iptv.usama.dev",
-  "description": "A modern, open-source IPTV live TV streaming web application with HLS playback, custom M3U playlist importing, and PWA capabilities.",
-  "developer": "Usama Sarwar (https://usama.dev)",
+  "app_name": "iPMAN",
+  "description": "A live television and streaming application with HLS playback, custom M3U/M3U8 playlist support, channel discovery and PWA capabilities.",
+  "source_repository": "https://github.com/remRADAR/iPMan",
+  "deployment_url_env": "NEXT_PUBLIC_SITE_URL",
   "features": [
-    "Live TV channel streaming (HLS .m3u8 format)",
-    "Custom M3U and M3U8 URL and local file upload",
-    "Dynamic SEO routes: /watch/[channel-name]",
-    "Schema.org BroadcastEvent and VideoObject JSON-LD support",
-    "Progressive Web App (PWA) with offline shell and standalone display",
-    "Categorized rows: News, Sports, Movies, Cinema, Music, Kids, Documentaries",
-    "Keyboard shortcut Ctrl+K search and TV Guide drawer overlay"
+    "Live TV channel streaming using HLS where supported",
+    "Custom M3U and M3U8 URL and local file import",
+    "Channel discovery, categories, countries, languages and resolution filters",
+    "Favorites and watch history",
+    "Channel-specific routes and structured metadata",
+    "Progressive Web App support"
   ],
   "routes": {
-    "home": "https://iptv.usama.dev/",
-    "sitemap": "https://iptv.usama.dev/sitemap.xml",
-    "robots": "https://iptv.usama.dev/robots.txt",
-    "channel_route_pattern": "https://iptv.usama.dev/watch/{channel-slug}"
+    "home": "/",
+    "channel_route_pattern": "/watch/{channel-slug}"
   }
 }
