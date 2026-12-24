@@ -3,6 +3,8 @@ import { ArrowLeft, Database, Globe, Lock } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+
 export const metadata: Metadata = {
   title: "Privacy Policy | iPMAN",
   description:
@@ -45,7 +47,7 @@ export default function PrivacyPage() {
               <span>1. Zero Personal Data Tracking</span>
             </h2>
             <p>
-              Your privacy is fundamental. <strong>IPTV</strong> does not require account creation,
+              Your privacy is fundamental. <strong>iPMAN</strong> does not require account creation,
               passwords, email registration, or tracking cookies. We do not sell, store, or monetize any
               personal user information.
             </p>
