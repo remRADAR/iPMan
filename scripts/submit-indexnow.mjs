@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const INDEXNOW_KEY = "ab045a05655e44a8905085dff8b50b72";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/+$/, "");
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
 const HOST = SITE_URL ? new URL(SITE_URL).host : "";
 const BASE_URL = SITE_URL || "";
 const KEY_LOCATION = SITE_URL ? `${SITE_URL}/${INDEXNOW_KEY}.txt` : "";
