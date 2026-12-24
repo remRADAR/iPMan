@@ -36,3 +36,9 @@ jobs:
 
       - name: Production build
         run: npx next build
+
+      - name: Verify exported security headers
+        run: |
+          test -s out/_headers
+          grep -q "Content-Security-Policy" out/_headers
+          grep -q "X-Content-Type-Options" out/_headers
