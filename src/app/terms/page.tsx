@@ -3,6 +3,8 @@ import { ArrowLeft, ExternalLink, Shield, Tv } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+
 export const metadata: Metadata = {
   title: "Terms of Use & Legal Disclaimer | iPMAN",
   description:
@@ -45,7 +47,7 @@ export default function TermsPage() {
               <span>1. Open IPTV & Third-Party Content Indexing</span>
             </h2>
             <p>
-              <strong>IPTV</strong> is a client-side media player and open-source stream indexer.
+              <strong>iPMAN</strong> is a client-side media player and open-source stream indexer.
               This platform <strong>does not host, transmit, broadcast, archive, or re-encode</strong> any
               multimedia video or audio files on its servers.
             </p>
