@@ -213,7 +213,7 @@ body {
   72.5% { transform: translate3d(0,0,0); opacity: 1; }
 }
 @keyframes cinema-tube-glow {
-  0%, 100% { filter: brightness(1.08) drop-shadow(0 0 5px rgba(220,232,255,.42)) drop-shadow(0 0 15px rgba(168,198,255,.24)); }
+  0%, 100% { filter: brightness(1.08) drop-shadow(0 0 5px rgba(250,250,250,.48)) drop-shadow(0 0 15px rgba(228,228,231,.30)); }
   48% { filter: brightness(1.17) drop-shadow(0 0 7px rgba(250,250,250,.62)) drop-shadow(0 0 21px rgba(228,228,231,.36)); }
   49% { filter: brightness(.96) drop-shadow(0 0 4px rgba(250,250,250,.38)) drop-shadow(0 0 12px rgba(228,228,231,.24)); }
   51% { filter: brightness(1.12) drop-shadow(0 0 6px rgba(250,250,250,.54)) drop-shadow(0 0 18px rgba(228,228,231,.32)); }
