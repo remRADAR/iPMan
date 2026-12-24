@@ -9,9 +9,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy | iPMAN",
   description:
     "Learn about our privacy practices, local storage data usage, zero-tracking commitments, and IP geolocation handling.",
-  alternates: {
-    canonical: `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "")}/privacy`,
-  },
+  alternates: SITE_URL ? { canonical: `${SITE_URL}/privacy` } : undefined,
 };
 
 export default function PrivacyPage() {
