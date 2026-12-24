@@ -627,6 +627,14 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
           return;
         }
 
+        if (code === 401 || code === 403) {
+          setHasFetchedFrame(false);
+          setIsLoading(false);
+          setErrorMessage("The provider denied access to this stream. Try another source.");
+          hls.stopLoad();
+          return;
+        }
+
         switch (data.type) {
           case Hls.ErrorTypes.NETWORK_ERROR:
             scheduleNetworkRecovery();
