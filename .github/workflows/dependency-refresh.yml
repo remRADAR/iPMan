@@ -1,0 +1,60 @@
+name: iPMAN Controlled Web Dependency Refresh
+
+on:
+  push:
+    branches:
+      - feat/native-compose-unification
+    paths:
+      - scripts/dependency-refresh.trigger
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipman-web-dependency-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Refresh direct dependencies within current major versions
+        run: |
+          npx --yes npm-check-updates@latest --target minor --upgrade
+          npm install
+
+      - name: Check dependency vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npx next build
+
+      - name: Commit validated dependency refresh
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No eligible dependency updates."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "build: refresh web dependencies within supported major versions"
+          git push
