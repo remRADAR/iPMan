@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -221,16 +222,14 @@ export function Navbar() {
               }}
               className="flex items-center space-x-2 cursor-pointer group shrink-0 select-none"
             >
-              <Tv className="w-6 h-6 sm:w-7 sm:h-7 text-purple-400 group-hover:text-purple-300 transition-colors shrink-0" />
-
-              <div className="flex items-baseline space-x-1.5">
-                <span className="font-orbitron text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-zinc-200 transition-colors">
-                  IPTV
-                </span>
-                <span className="text-[9px] font-bold text-purple-400 tracking-wider">
-                  LIVE
-                </span>
-              </div>
+              <Image
+                src="/branding/ipman-logo.png"
+                alt="iPMAN"
+                width={2816}
+                height={960}
+                priority
+                className="h-8 sm:h-9 w-[132px] sm:w-[148px] object-contain object-left"
+              />
             </Link>
 
             {/* Desktop: Categories Dropdown */}
