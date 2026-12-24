@@ -6,13 +6,28 @@
   "id": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#09060e",
   "theme_color": "#7e22ce",
   "orientation": "any",
-  "categories": ["entertainment", "multimedia", "news", "sports"],
+  "categories": [
+    "entertainment",
+    "multimedia",
+    "news",
+    "sports"
+  ],
   "prefer_related_applications": false,
   "icons": [
+    {
+      "src": "/branding/ipman-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/branding/ipman-logo.png",
       "sizes": "2816x960",
@@ -26,7 +41,13 @@
       "short_name": "Live TV",
       "description": "Browse and stream live TV broadcasts",
       "url": "/",
-      "icons": [{ "src": "/branding/ipman-logo.png", "sizes": "2816x960" }]
+      "icons": [
+        {
+          "src": "/branding/ipman-app-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     }
   ]
 }
