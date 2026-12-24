@@ -35,6 +35,9 @@ jobs:
           npx --yes npm-check-updates@latest --target minor --upgrade
           npm install
 
+      - name: Remediate known vulnerabilities within declared semver ranges
+        run: npm audit fix
+
       - name: Check dependency vulnerabilities
         run: npm audit --audit-level=high
 
