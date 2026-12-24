@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-const CINEMA_LOGO = "/branding/iPMAN%20cinema%20logo%20%E2%80%93%2024%20Dec%202026%2C%207.44%20pm.png";
+const CINEMA_LOGO = "/branding/ipman-logo.png";
 
 export function CinemaSignalMark({
   className = "",
@@ -19,8 +19,8 @@ export function CinemaSignalMark({
       <Image
         src={CINEMA_LOGO}
         alt="iPMAN cinema"
-        width={1408}
-        height={480}
+        width={2816}
+        height={960}
         priority={priority}
         unoptimized
         className="cinema-signal-mark__image"
