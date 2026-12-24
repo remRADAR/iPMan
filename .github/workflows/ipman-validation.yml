@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/native-compose-unification
+      - feat/cinema-signal-logo
   pull_request:
     branches:
       - main
