@@ -1,73 +1,58 @@
-# iPMAN ROUTECORE — Hybrid Global Delivery Architecture
+# iPMAN ROUTECORE — Existing-Stack Integration Map
 
-Status: Phase 0 foundation / Phase 1 implementation target  
-Product modes: Cinema and Live TV, equal priority  
-Runtime target: Android TV first; web/PWA remains supported  
-Deployment: no production deployment is authorised by this document.
+**Status:** consolidation plan mapped to existing source; no new runtime service is introduced here.  
+**Modes:** Live TV and Cinema.  
+**Production deployment:** not authorised.
 
-## Mission
+## Decision
 
-ROUTECORE is the trusted control plane and playback-coordination contract for iPMAN. It selects among operator-approved delivery routes, observes delivery quality and coordinates safe recovery while preserving the viewer session. The quality target is appliance-like playback: predictable start, stable quality and intelligent recovery. No software can promise zero interruption when every authorised origin is unavailable or the network cannot sustain the stream.
+ROUTECORE is an orchestration policy over existing source and player capabilities, not a parallel player, proxy, VPN client, or second source-ranking system. The first foundation implementation added a standalone route scorer. Repository inspection shows that this duplicates responsibilities and is not connected to a real route registry. The unused scorer and its isolated tests have therefore been removed.
 
-## Hybrid topology
+## Existing iPMan capabilities to reuse
 
-1. Route Registry: operator-managed inventory of approved origins, CDN/edge points, regional relays and optional commercial VPN egress gateways. Each route has an owner, allowed purpose, region, supported modes, endpoint allowlist and server-side credential reference.
-2. Probe and Health Service: measures latency, throughput, packet loss, availability, TLS validity and stream-specific health from the relevant delivery region. HTTP success alone does not prove a media stream is playable.
-3. Route Scoring: deterministic ranking using latency (35%), throughput (30%), packet loss (20%) and availability (15%). Only fresh, healthy, enabled and explicitly authorised routes are eligible.
-4. Session Orchestrator: chooses a route at session start and issues a short-lived, scoped route decision. Route changes use hysteresis and cooldowns to prevent oscillation.
-5. Delivery Adapters: Live TV HLS and Cinema ExoPlayer/libmpv consume the same route decision contract while retaining native playback engines.
-6. Playback Guardian: observes startup, rebuffering, decoder errors, network restoration and source health. It retries transient faults, preserves playback position and changes source only after validating an alternative.
-7. Observability: aggregate startup time, rebuffer ratio, fatal errors, route switches, recovery time, memory and decoder failures. Do not log media credentials, signed URLs or personal viewing history.
+- `src/components/video-player.tsx`: existing HLS.js playback, adaptive rendition selection, bounded buffering, retry/recovery, online-event recovery, channel health state and listener cleanup. Keep this as the Live TV playback owner.
+- `src/lib/server-channels.ts`: existing playlist catalogue aggregation, M3U ingestion and server-side catalogue cache. This is catalogue infrastructure, not a media relay or route registry.
+- `src/lib/m3u-parser.ts` and `src/types/iptv.ts`: existing channel parsing and channel model. The current model carries one playback URL per channel; it does not yet model validated alternate origins.
+- `src/context/iptv-context.tsx`: existing channel/session state and offline/verified-live state.
+- `src/lib/use-tv-navigation.ts`: existing TV navigation; routing changes must not disturb D-pad/player interaction.
 
-## Routing policy and security
+## Existing seeNEMA capabilities to reuse
 
-- Direct origin, CDN/edge, regional relay and commercial VPN egress are peers in one measured route pool; VPN is not automatically preferred.
-- VPN egress is optional and only used where the operator has permission and the content provider permits that path.
-- Do not bypass DRM, authentication, geographic licensing, rate limits or provider access controls.
-- Do not proxy third-party media unless relay rights are established.
-- The registry is trusted configuration. Clients cannot submit arbitrary probe URLs or relay destinations.
-- Server-side probes must enforce HTTPS, host allowlists, DNS/IP revalidation, private/link-local/loopback rejection, redirect restrictions, response-size/time limits and egress firewall policy to prevent SSRF.
-- Stale or malformed telemetry is ineligible. No eligible route means fail closed and preserve current session state.
-- Credentials live in a secret manager, never in the app bundle, source code, logs or route API response.
+- `StreamAutoPlaySelector` and `AutoPlayRanking`: existing Cinema source/provider ordering, user preference, audio-language and device-playability ranking. Do not create a second generic source-ranking engine.
+- `NativeCinemaSources`, `StreamsRepository`, `PlaybackAvailability` and server/addon repositories: existing source discovery, availability and provider integration.
+- `PlayerPlaybackNetworking`: existing shared Android playback HTTP client, DNS policy, headers, timeout/retry policy and diagnostics.
+- `NuvioExoPlayerPerformanceHelper`: existing device-memory-aware and network-hint-aware ExoPlayer buffering.
+- `PlayerEngine.android.kt`: existing ExoPlayer/libmpv runtime, source recovery, track handling and bounded mpv cache.
 
-## Shared route decision contract
+## Consolidated ROUTECORE responsibilities
 
-A route candidate contains a stable route ID, operator-controlled HTTPS endpoint, region, transport type (origin, edge, relay, authorised VPN egress), supported modes (cinema/live-tv), enabled/authorised state, health, latency, measured throughput, packet loss, availability and probe timestamp.
+1. **Source selection:** reuse each mode's existing provider/source selection. Do not conflate Cinema provider quality ranking with network-route scoring.
+2. **Network observation:** use measured player/network outcomes already available. Android link bandwidth is only a startup hint; segment throughput and player telemetry remain authoritative.
+3. **Recovery coordination:** retain each existing player's bounded retries, source reopen and network-restoration handling. Add cross-source failover only when an alternate source is known, authorised and validated.
+4. **Route selection:** only add a route registry if the deployed system actually has multiple operator-controlled origins/edges/relays. The current repositories do not expose a production global route registry, region-aware probe service, VPN gateway fleet or media relay.
+5. **Session continuity:** preserve content/channel identity, playback position, selected tracks, and viewer intent during recovery.
+6. **Observability:** aggregate startup time, rebuffer ratio, fatal errors, route/source switches, recovery time, memory and decoder failures. Never log credentials, signed URLs or private viewing history.
 
-A route decision contains route ID, selected endpoint identifier (not provider credentials), session ID, mode, issue/expiry timestamps, policy version, permitted source scope, failover candidates, signed integrity token and trace ID. The client never receives registry secrets or unrestricted proxy capability.
+## Security and network constraints
 
-## Playback continuity
+- A VPN is an optional measured egress path, not a default speed booster. Use only authorised commercial VPN/relay routes and only where provider licensing and access rules permit.
+- Do not bypass DRM, authentication, geo-licensing, rate limits or provider access controls.
+- Do not proxy third-party media without explicit relay rights.
+- If a future server-side probe is added, enforce strict HTTPS host allowlists, DNS/IP revalidation, private/link-local/loopback rejection, redirect restrictions, response/time limits and egress firewall policy.
+- Keep provider credentials server-side. Never expose relay credentials or unrestricted proxy capability to clients.
+- If no validated alternative exists, preserve the current playback session and present a recoverable state; do not invent a fallback.
 
-- Preserve content identity, playback position, selected audio/subtitle tracks and viewer intent.
-- Retry transient network faults with bounded exponential backoff and jitter.
-- Do not mark a source offline on non-fatal player events.
-- Validate alternate sources before switching; do not switch on latency noise alone.
-- Adaptive bitrate only works when the source manifest offers alternate renditions.
-- Buffer budgets respect device RAM, decoder capacity and live-vs-VOD semantics.
-- Live TV prioritises fast channel changes and bounded recovery; Cinema can preserve a larger seekable buffer where hardware and source permit.
-- Avoid repeated player teardown. Escalate from in-place retry to source reopen, validated alternate source, then a clear recoverable error.
+## Known capability gap
 
-## Delivery phases
+Live TV currently stores one stream URL per channel. Catalogue playlist aggregation does not guarantee multiple working origins for the same channel. A rights-verified alternate-source model and health validation are prerequisites for genuine source failover.
 
-### Phase 0 — foundation
-Deterministic route ranking, fail-closed eligibility, unit tests and security contract.
+The existing code can improve resilience to transient failures, but neither HLS.js nor ExoPlayer can create alternate renditions when a provider supplies only one fixed-quality stream.
 
-### Phase 1 — control plane
-Persisted route registry, admin-only management, region-aware health probes with SSRF protections, short-lived signed route decisions and rate limits. No media proxy until legal rights and threat model are approved.
+## Integration order
 
-### Phase 2 — player adapters
-iPMan HLS adapter and seeNEMA native Android adapter consume the same contract; add playback state snapshots and recovery state machine.
-
-### Phase 3 — observability and resilience
-QoE telemetry, circuit breakers, cooldowns, network shaping and real Android TV hardware tests.
-
-### Phase 4 — optional delivery infrastructure
-Deploy redundant regional edge/relay nodes only where authorised. Evaluate Cloudflare or other CDN capabilities against measured cost and media-delivery constraints. Keep control-plane availability independent from media-plane availability.
-
-## Release gates
-
-Do not declare production-ready until unit, integration, security and build checks pass in both repositories; route-probe SSRF tests pass; network shaping covers 256/512 kbps and 1 Mbps, high latency, jitter, packet loss and disconnect/restore; controlled authorised source failover is verified; Android TV tests cover supported 720p/1080p/4K hardware, codecs, RAM classes and remotes; long-session tests show no progressive memory growth or crash loop; and deployment, secrets, monitoring and rollback are reviewed.
-
-## Current boundary
-
-The iPMan Live TV catalogue currently stores one stream URL per channel. Route selection cannot create alternate renditions or provider sources. A rights-verified source registry is required for source-level failover. ROUTECORE cannot fix unavailable origins or create bandwidth that the network does not provide.
+1. Stabilise and test the existing Live TV HLS recovery path and existing native Cinema player path.
+2. Consolidate duplicate network/source policies into those owners.
+3. Add an optional alternate-source mapping to channel/provider data only when the source ownership and licence are verified.
+4. Add a route registry only after real operator-controlled regional routes exist.
+5. Add measured route selection and failover behind feature flags.
+6. Run network shaping and Android TV hardware tests before production release.
