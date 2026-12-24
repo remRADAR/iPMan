@@ -1,6 +1,7 @@
 export const INDEXNOW_KEY = "ab045a05655e44a8905085dff8b50b72";
 
-export const INDEXNOW_KEY_LOCATION = `https://iptv.usama.dev/${INDEXNOW_KEY}.txt`;
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+export const INDEXNOW_KEY_LOCATION = SITE_URL ? `${SITE_URL}/${INDEXNOW_KEY}.txt` : "";
 
 /** All participating IndexNow search-engine endpoints */
 export const INDEXNOW_PROVIDERS = [
@@ -38,6 +39,10 @@ export async function submitToIndexNowProviders(
   host: string,
   urlList: string[]
 ): Promise<IndexNowProviderResult[]> {
+  if (!INDEXNOW_KEY_LOCATION) {
+    throw new Error("Set NEXT_PUBLIC_SITE_URL before submitting iPMAN URLs to IndexNow.");
+  }
+
   const uniqueUrls = Array.from(new Set(urlList.filter(Boolean)));
   const batches = chunkUrls(uniqueUrls, INDEXNOW_BATCH_SIZE);
 
