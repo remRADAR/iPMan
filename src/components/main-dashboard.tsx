@@ -384,7 +384,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
                 </li>
                 <li>
                   <a
-                    href="https://github.com/remRADAR/iPMan/blob/feat/native-compose-unification/LICENSE"
+                    href="https://github.com/remRADAR/iPMan/blob/main/LICENSE"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors"
@@ -394,7 +394,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
                 </li>
                 <li>
                   <a
-                    href="https://github.com/remRADAR/iPMan/blob/feat/native-compose-unification/CONTRIBUTING.md"
+                    href="https://github.com/remRADAR/iPMan/blob/main/CONTRIBUTING.md"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors"
