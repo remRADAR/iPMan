@@ -36,7 +36,7 @@ export function CinemaSignalPreloader() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    let hideTimer: ReturnType<typeof setTimeout>;
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
     const hide = () => {
       window.clearTimeout(hideTimer);
       hideTimer = window.setTimeout(() => setVisible(false), 420);
