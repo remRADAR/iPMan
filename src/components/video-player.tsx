@@ -407,12 +407,15 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
     if (Hls.isSupported()) {
       const isSmooth = bufferMode === "smooth";
       const networkInfo = (navigator as Navigator & {
-        connection?: { effectiveType?: string; saveData?: boolean };
+        connection?: { effectiveType?: string; saveData?: boolean; downlink?: number; rtt?: number };
       }).connection;
       const constrainedNetwork = Boolean(
         networkInfo?.saveData ||
         networkInfo?.effectiveType === "slow-2g" ||
-        networkInfo?.effectiveType === "2g",
+        networkInfo?.effectiveType === "2g" ||
+        networkInfo?.effectiveType === "3g" ||
+        (typeof networkInfo?.downlink === "number" && networkInfo.downlink < 1.5) ||
+        (typeof networkInfo?.rtt === "number" && networkInfo.rtt > 500),
       );
       const retryPolicy = {
         timeoutRetry: {
@@ -442,7 +445,7 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
         startFragPrefetch: true,
         capLevelToPlayerSize: true,
         startLevel: -1,
-        minAutoBitrate: 160000,
+        minAutoBitrate: 80000,
         backBufferLength: 30,
         maxBufferLength: isSmooth ? (constrainedNetwork ? 45 : 30) : 15,
         maxMaxBufferLength: isSmooth ? (constrainedNetwork ? 90 : 60) : 30,
