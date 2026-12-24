@@ -15,6 +15,7 @@ import { useTVNavigation } from "@/lib/use-tv-navigation";
 import { IPTVChannel } from "@/types/iptv";
 import { Code, ExternalLink, Heart, Tv } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import React, { useMemo } from "react";
 
 interface MainDashboardProps {
@@ -338,17 +339,13 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
           {/* Main Footer Header */}
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-zinc-800/80">
             <div className="space-y-2 max-w-xl">
-              <div className="flex items-center space-x-2.5">
-                <Tv className="w-6 h-6 text-purple-400 shrink-0" />
-                <div className="flex items-baseline space-x-1.5">
-                  <span className="font-orbitron text-lg font-black tracking-wider text-white">
-                    IPTV
-                  </span>
-                  <span className="text-[9px] font-bold text-purple-400 tracking-wider">
-                    LIVE
-                  </span>
-                </div>
-              </div>
+              <Image
+                src="/branding/ipman-logo.png"
+                alt="iPMAN"
+                width={2816}
+                height={960}
+                className="h-8 w-[140px] object-contain object-left"
+              />
               <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
                 Free & open-source live television web player. Stream 5,000+ public global broadcast channels with zero tracking, instant playback, and no ads.
               </p>
@@ -358,7 +355,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
             <div className="flex flex-wrap items-center gap-3">
               {/* GitHub Repository */}
               <a
-                href="https://github.com/UsamaSarwar/iptv"
+                href="https://github.com/remRADAR/iPMan"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-purple-500/40 text-zinc-200 hover:text-white font-semibold text-xs shadow-md transition-all hover:scale-105 active:scale-95 shrink-0"
@@ -376,7 +373,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
               <ul className="space-y-2 text-zinc-400">
                 <li>
                   <a
-                    href="https://github.com/UsamaSarwar/iptv"
+                    href="https://github.com/remRADAR/iPMan"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors inline-flex items-center space-x-1"
@@ -387,7 +384,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
                 </li>
                 <li>
                   <a
-                    href="https://github.com/UsamaSarwar/iptv/blob/main/LICENSE"
+                    href="https://github.com/remRADAR/iPMan/blob/feat/native-compose-unification/LICENSE"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors"
@@ -397,7 +394,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
                 </li>
                 <li>
                   <a
-                    href="https://github.com/UsamaSarwar/iptv/blob/main/CONTRIBUTING.md"
+                    href="https://github.com/remRADAR/iPMan/blob/feat/native-compose-unification/CONTRIBUTING.md"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors"
@@ -407,7 +404,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
                 </li>
                 <li>
                   <a
-                    href="https://github.com/UsamaSarwar/iptv/issues"
+                    href="https://github.com/remRADAR/iPMan/issues"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-purple-300 transition-colors"
@@ -454,7 +451,7 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
             <div className="space-y-3 col-span-2 sm:col-span-1">
               <h4 className="text-xs font-bold text-white uppercase tracking-wider">Developer</h4>
               <p className="text-zinc-400 text-xs leading-relaxed">
-                Created & maintained with <Heart className="w-3 h-3 inline text-red-500 fill-red-500" /> by{" "}
+                Originally created upstream by{" "}
                 <a
                   href="https://usama.dev"
                   target="_blank"
@@ -469,10 +466,10 @@ export function MainDashboard({ isHomePage = false, initialChannel }: MainDashbo
 
           {/* Bottom Copyright */}
           <div className="pt-6 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-zinc-500 text-center sm:text-left">
-            <span>© {new Date().getFullYear()} IPTV. Released under the MIT License.</span>
+            <span>© {new Date().getFullYear()} iPMAN. MIT License; original upstream attribution is retained in LICENSE.</span>
             <div className="flex items-center space-x-4">
               <a
-                href="https://github.com/UsamaSarwar/iptv"
+                href="https://github.com/remRADAR/iPMan"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-zinc-300 transition-colors inline-flex items-center space-x-1"
