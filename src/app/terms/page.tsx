@@ -4,11 +4,11 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Use & Legal Disclaimer - IPTV",
+  title: "Terms of Use & Legal Disclaimer | iPMAN",
   description:
     "Review our Terms of Use, open-source IPTV provider disclosures, stream indexing policy, and copyright compliance guidelines.",
   alternates: {
-    canonical: "https://iptv.usama.dev/terms",
+    canonical: `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "")}/terms`,
   },
 };
 
@@ -22,7 +22,7 @@ export default function TermsPage() {
           className="inline-flex items-center space-x-2 text-xs font-semibold text-purple-400 hover:text-purple-300 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to IPTV Live</span>
+          <span>Back to iPMAN</span>
         </Link>
 
         {/* Header */}
@@ -103,13 +103,13 @@ export default function TermsPage() {
         {/* Footer info */}
         <div className="pt-6 border-t border-purple-900/40 text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex items-center space-x-2">
-            <span className="font-orbitron font-black tracking-wider text-gray-300">IPTV</span>
+            <span className="font-orbitron font-black tracking-wider text-gray-300">iPMAN</span>
             <span>•</span>
             <span>Open Live Streaming Player</span>
           </div>
           <div className="flex items-center space-x-3 text-xs">
             <a
-              href="https://github.com/UsamaSarwar/iptv"
+              href="https://github.com/remRADAR/iPMan"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-white transition-colors inline-flex items-center space-x-1"
@@ -119,7 +119,7 @@ export default function TermsPage() {
             </a>
             <span>•</span>
             <span>
-              Powered by{" "}
+              Upstream project originally created by{" "}
               <a
                 href="https://usama.dev"
                 target="_blank"
