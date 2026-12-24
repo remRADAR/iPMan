@@ -359,6 +359,7 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
 
     let isStreamResolved = false;
     let recoveryTimer: ReturnType<typeof setTimeout> | null = null;
+    let handleNetworkOnline: (() => void) | null = null;
 
     // Weak networks can take longer to deliver the first segment. This watchdog reports
     // slow startup but never destroys the player or marks a channel offline by itself.
@@ -593,7 +594,7 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
         }
       });
 
-      const handleNetworkOnline = () => {
+      handleNetworkOnline = () => {
         if (recoveryTimer) {
           clearTimeout(recoveryTimer);
           recoveryTimer = null;
@@ -697,7 +698,7 @@ export function VideoPlayer({ channel }: VideoPlayerProps = {}) {
         clearTimeout(recoveryTimer);
         recoveryTimer = null;
       }
-      window.removeEventListener("online", handleNetworkOnline);
+      if (handleNetworkOnline) window.removeEventListener("online", handleNetworkOnline);
       video.removeEventListener("loadedmetadata", updateDimensions);
       video.removeEventListener("loadeddata", handleFirstFrame);
       video.removeEventListener("canplay", handleFirstFrame);
