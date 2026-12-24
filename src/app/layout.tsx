@@ -1,4 +1,5 @@
 import { PWARegister } from "@/components/pwa-register";
+import { CinemaSignalPreloader } from "@/components/cinema-signal";
 import { IPTVProvider } from "@/context/iptv-context";
 import { generateWebsiteJsonLd } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
     "iPMAN brings live television, sports, news, documentaries and global broadcasts together in one streamlined streaming experience.",
   manifest: "/manifest.json",
   icons: {
-    icon: [{ url: "/branding/ipman-app-icon.svg", type: "image/svg+xml" }, { url: "/branding/ipman-logo.png", type: "image/png" }],
+    icon: [{ url: "/branding/ipman-cinema-favicon.svg", type: "image/svg+xml" }, { url: "/branding/ipman-logo.png", type: "image/png" }],
     apple: [{ url: "/branding/ipman-logo.png", type: "image/png" }],
-    shortcut: ["/branding/ipman-app-icon.svg"],
+    shortcut: ["/branding/ipman-cinema-favicon.svg"],
   },
   keywords: [
     "IPTV",
@@ -96,7 +97,8 @@ export default function RootLayout({
     <html lang="en" className={`dark ${orbitron.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/branding/ipman-app-icon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/branding/ipman-cinema-favicon.svg" type="image/svg+xml" />
+        <link rel="alternate icon" href="/branding/ipman-logo.png" type="image/png" />
         <link rel="apple-touch-icon" href="/branding/ipman-logo.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -109,6 +111,7 @@ export default function RootLayout({
         <IPTVProvider>
           {children}
           <PWARegister />
+          <CinemaSignalPreloader />
         </IPTVProvider>
       </body>
     </html>
