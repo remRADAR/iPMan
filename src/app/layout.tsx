@@ -48,12 +48,7 @@ export const metadata: Metadata = {
       "Explore live television, sports, news, documentaries and global broadcasts with iPMAN.",
     ...(SITE_URL ? { url: SITE_URL } : {}),
     siteName: "iPMAN",
-    images: [
-      {
-        url: SITE_URL ? `${SITE_URL}/branding/ipman-logo.png` : "/branding/ipman-logo.png",
-        alt: "iPMAN logo",
-      },
-    ],
+    images: SITE_URL ? [{ url: `${SITE_URL}/branding/ipman-logo.png`, alt: "iPMAN logo" }] : [],
     locale: "en_US",
     type: "website",
   },
@@ -61,8 +56,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "iPMAN — Live TV & Streaming",
     description:
-      "Stream live IPTV channels, movies, sports, documentaries, and international broadcasts with a sleek modern player.",
-    images: [SITE_URL ? `${SITE_URL}/branding/ipman-logo.png` : "/branding/ipman-logo.png"],
+      "Explore live television, sports, news, documentaries and global broadcasts with iPMAN.",
+    images: SITE_URL ? [`${SITE_URL}/branding/ipman-logo.png`] : undefined,
   },
   robots: {
     index: true,
