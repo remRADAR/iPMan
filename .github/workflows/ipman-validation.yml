@@ -5,6 +5,7 @@ on:
     branches:
       - feat/native-compose-unification
       - feat/cinema-signal-logo
+      - fix/ipman-cinemaos-brand-and-nav
   pull_request:
     branches:
       - main
