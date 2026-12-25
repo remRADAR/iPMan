@@ -1,6 +1,7 @@
 "use client";
 
 import { getCountryFlagEmoji, useIPTV } from "@/context/iptv-context";
+import { CinemaSignalMark } from "@/components/cinema-signal";
 import {
   Check,
   ChevronDown,
@@ -17,7 +18,6 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -75,6 +75,7 @@ export function Navbar() {
   const resDropdownRef = useRef<HTMLDivElement>(null);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mobileFilterSection, setMobileFilterSection] = useState<"category" | "country" | "language" | "resolution">("category");
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -222,13 +223,9 @@ export function Navbar() {
               }}
               className="flex items-center space-x-2 cursor-pointer group shrink-0 select-none"
             >
-              <Image
-                src="/branding/ipman-logo.png"
-                alt="iPMAN"
-                width={2816}
-                height={960}
+              <CinemaSignalMark
+                className="h-8 sm:h-9 w-[132px] sm:w-[148px]"
                 priority
-                className="h-8 sm:h-9 w-[132px] sm:w-[148px] object-contain object-left"
               />
             </Link>
 
@@ -758,160 +755,88 @@ export function Navbar() {
         {isMobileMenuOpen && (
           <div
             ref={mobileMenuRef}
-            className="sm:hidden w-full px-4 pt-3 pb-4 mt-2 bg-zinc-950/95 border-b border-zinc-800/80 backdrop-blur-xl shadow-2xl animate-in slide-in-from-top-2 duration-200"
+            className="sm:hidden w-full px-4 pt-3 pb-3 mt-2 bg-zinc-950/95 border-b border-zinc-800/80 backdrop-blur-xl shadow-2xl animate-in slide-in-from-top-2 duration-200"
           >
-            <div className="space-y-3">
-              {/* Category selector row */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Category
-                </label>
-                <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
-                  {categories.map((cat) => {
-                    const isSelected = selectedCategory === cat;
-                    const count = categoryCounts[cat] ?? 0;
-                    return (
-                      <button
-                        type="button"
-                        key={cat}
-                        onClick={() => {
-                          navigateHomeIfWatching();
-                          setSelectedCategory(cat);
-                        }}
-                        className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-purple-600 text-white shadow"
-                            : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
-                        }`}
-                      >
-                        <span>{cat}</span>
-                        <span className="text-[10px] opacity-75 font-mono">({count})</span>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900/70 p-1">
+                {([
+                  ["category", "Category"],
+                  ["country", "Country"],
+                  ["language", "Language"],
+                  ["resolution", "Quality"],
+                ] as const).map(([section, label]) => (
+                  <button
+                    key={section}
+                    type="button"
+                    onClick={() => setMobileFilterSection(section)}
+                    className={`min-w-0 flex-1 rounded-lg px-2 py-2 text-[10px] font-semibold transition-colors ${mobileFilterSection === section ? "bg-white text-zinc-950 shadow-sm" : "text-zinc-400 hover:text-white"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
-              {/* Country selector row */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Country
-                </label>
-                <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
-                  {countries.map((c) => {
-                    const isSelected = selectedCountry === c;
-                    const count = countryCounts[c] ?? 0;
-                    return (
-                      <button
-                        type="button"
-                        key={c}
-                        onClick={() => {
-                          navigateHomeIfWatching();
-                          setSelectedCountry(c);
-                        }}
-                        className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-purple-600 text-white shadow"
-                            : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
-                        }`}
-                      >
-                        <span>{c}</span>
-                        <span className="text-[10px] opacity-75 font-mono">({count})</span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="min-h-10">
+                {mobileFilterSection === "category" && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    {categories.map((cat) => {
+                      const selected = selectedCategory === cat;
+                      const count = categoryCounts[cat] ?? 0;
+                      return (
+                        <button key={cat} type="button" onClick={() => { navigateHomeIfWatching(); setSelectedCategory(cat); }} className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${selected ? "border-white bg-white text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"}`}>
+                          <span>{cat}</span><span className="text-[10px] opacity-65 font-mono">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {mobileFilterSection === "country" && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    {countries.map((country) => {
+                      const selected = selectedCountry === country;
+                      const count = countryCounts[country] ?? 0;
+                      return (
+                        <button key={country} type="button" onClick={() => { navigateHomeIfWatching(); setSelectedCountry(country); }} className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${selected ? "border-white bg-white text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"}`}>
+                          <span>{country}</span><span className="text-[10px] opacity-65 font-mono">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {mobileFilterSection === "language" && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    {languages.map((language) => {
+                      const selected = selectedLanguage === language;
+                      const count = languageCounts[language] ?? 0;
+                      return (
+                        <button key={language} type="button" onClick={() => { navigateHomeIfWatching(); setSelectedLanguage(language); }} className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${selected ? "border-white bg-white text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"}`}>
+                          <span>{language}</span><span className="text-[10px] opacity-65 font-mono">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {mobileFilterSection === "resolution" && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    {resolutions.map((resolution) => {
+                      const selected = selectedResolution === resolution;
+                      const count = resolutionCounts[resolution] ?? 0;
+                      return (
+                        <button key={resolution} type="button" onClick={() => { navigateHomeIfWatching(); setSelectedResolution(resolution); }} className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${selected ? "border-white bg-white text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white"}`}>
+                          <span>{resolution}</span><span className="text-[10px] opacity-65 font-mono">({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {/* Language selector row */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Language
-                </label>
-                <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
-                  {languages.map((l) => {
-                    const isSelected = selectedLanguage === l;
-                    const count = languageCounts[l] ?? 0;
-                    return (
-                      <button
-                        type="button"
-                        key={l}
-                        onClick={() => {
-                          navigateHomeIfWatching();
-                          setSelectedLanguage(l);
-                        }}
-                        className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-purple-600 text-white shadow"
-                            : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
-                        }`}
-                      >
-                        <span>{l}</span>
-                        <span className="text-[10px] opacity-75 font-mono">({count})</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Resolution selector row */}
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Resolution
-                </label>
-                <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar py-1">
-                  {resolutions.map((r) => {
-                    const isSelected = selectedResolution === r;
-                    const count = resolutionCounts[r] ?? 0;
-                    return (
-                      <button
-                        type="button"
-                        key={r}
-                        onClick={() => {
-                          navigateHomeIfWatching();
-                          setSelectedResolution(r);
-                        }}
-                        className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-purple-600 text-white shadow"
-                            : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
-                        }`}
-                      >
-                        <span>{r}</span>
-                        <span className="text-[10px] opacity-75 font-mono">({count})</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Quick Actions Row */}
-              <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-                <button
-                  onClick={() => {
-                    navigateHomeIfWatching();
-                    setSelectedCategory("Favorites");
-                    setIsMobileMenuOpen(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="flex items-center space-x-1.5 text-xs text-zinc-300 hover:text-white"
-                >
-                  <Heart className="w-3.5 h-3.5 fill-purple-400 text-purple-400" />
+              <div className="flex items-center justify-between border-t border-zinc-800/80 pt-2">
+                <button type="button" onClick={() => { navigateHomeIfWatching(); setSelectedCategory("Favorites"); setIsMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-white">
+                  <Heart className="h-3.5 w-3.5 text-zinc-200" />
                   <span>My Favorites ({favorites.length})</span>
                 </button>
-
-                <button
-                  onClick={() => {
-                    navigateHomeIfWatching();
-                    setSelectedCategory("All");
-                    setSelectedCountry("All");
-                    setSelectedLanguage("All");
-                    setSelectedResolution("All");
-                    setIsMobileMenuOpen(false);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="text-xs text-zinc-400 hover:text-white"
-                >
+                <button type="button" onClick={() => { navigateHomeIfWatching(); setSelectedCategory("All"); setSelectedCountry("All"); setSelectedLanguage("All"); setSelectedResolution("All"); setIsMobileMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-xs text-zinc-400 hover:text-white">
                   Reset Filters
                 </button>
               </div>
