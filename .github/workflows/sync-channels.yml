@@ -4,10 +4,14 @@ on:
   schedule:
     # Runs twice daily at 00:00 and 12:00 UTC
     - cron: '0 0,12 * * *'
-  workflow_dispatch: # Allows manual trigger from GitHub Actions dashboard
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: ipman-channel-sync
+  cancel-in-progress: false
 
 jobs:
   sync-streams:
@@ -17,30 +21,42 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 20
-          cache: 'npm'
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint and test sync code
+        run: |
+          npm run lint
+          npm test
+
       - name: Run IPTV Sync Engine
         run: npm run sync
+
+      - name: Verify generated snapshot
+        run: |
+          git diff --check
+          node --input-type=module -e "import { readFileSync } from 'node:fs'; const s = JSON.parse(readFileSync('./public/channels-snapshot.json', 'utf8')); if (!Array.isArray(s.channels) || s.channels.length === 0) process.exit(1); console.log('Validated ' + s.channels.length + ' channels')"
+          npm test
 
       - name: Commit and Push Snapshot
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
+
           if [ -n "$(git status --porcelain public/channels-snapshot.json)" ]; then
             git add public/channels-snapshot.json
             git commit -m "chore(sync): update channels snapshot [skip ci]"
             git push
-            echo "Successfully updated and pushed new channels-snapshot.json"
+            echo "Successfully updated and pushed channels-snapshot.json"
           else
             echo "No changes detected in channels-snapshot.json"
           fi
